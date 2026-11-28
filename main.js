@@ -89,34 +89,6 @@ $(document).ready(function () {
     });
 
     function tabela() {
-        $("#tabela").empty();
-
-        wszystko.forEach(function (element) {
-            if (element.typ == "1") {
-                $("#tabela").append(`<tr>
-                    <td>Dochód</td>
-                    <td style="color:green">${element.kwota}</td>
-                    <td>${element.opis}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
-                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
-                    </td>
-                </tr>`);
-            } else {
-                $("#tabela").append(`<tr>
-                    <td>Wydatek</td>
-                    <td style="color:red">${element.kwota}</td>
-                    <td>${element.opis}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
-                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
-                    </td>
-                </tr>`);
-            }
-        });
-    }
-
-    function tabela() {
         $("#tabela tbody").empty();
 
         wszystko.forEach(function (element) {
@@ -163,6 +135,41 @@ $(document).ready(function () {
 
         aktualizujPodsumowanie();
         zapis();
+    });
+
+    $("#tabela").on("click", "[id^='edit-']", function () {
+        let idprzyciskaedit = $(this).attr("id").replace("edit-", "");
+
+        let kwotaeidt = 0
+        let opisedit = 0
+        let rodzajedit = 0
+
+
+        for (let i = 0; i < tabwydatki.length; i++) {
+            if (tabwydatki[i].id == idprzyciskaedit) {
+                kwotaeidt = tabwydatki[i].kwota
+                opisedit = tabwydatki[i].opis
+                rodzajedit = tabwydatki[i].typ
+
+                tabprzychody.splice(i, 1);
+            }
+        }
+
+
+        for (let i = 0; i < tabprzychody.length; i++) {
+            if (tabprzychody[i].id == idprzyciskaedit) {
+                kwotaeidt = tabprzychody[i].kwota
+                opisedit = tabprzychody[i].opis
+                rodzajedit = tabprzychody[i].typ
+
+                tabprzychody.splice(i, 1);
+            }
+        }
+
+        $("#opis").val(opisedit);
+        $("#ilosc").val(kwotaeidt);
+        $("#typoperacji").val(rodzajedit);
+
     });
 
     $('#tabelasorotwanie').on("change", function () {
