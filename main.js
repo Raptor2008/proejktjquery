@@ -2,6 +2,8 @@ $(document).ready(function () {
     let tabwydatki = [];
     let tabprzychody = [];
     let wszystko = [];
+    let deafultfiltr = "Brak"
+    let typoperacjifiltr = "Brak"
 
     function aktualizujPodsumowanie() {
         let sumaWydatkow = tabwydatki.reduce((suma, element) => suma + element.kwota, 0);
@@ -91,12 +93,29 @@ $(document).ready(function () {
         $("#ilosc").val("");
     });
 
+
+    $('#filtrykategoria').on("change", function () {
+        deafultfiltr = $('#filtrykategoria').val()
+
+        aktualizujPodsumowanie();
+        zapis();
+    });
+
+    $('#typoperacjifiltr').on("change", function () {
+        typoperacjifiltr = $('#typoperacjifiltr').val()
+
+        aktualizujPodsumowanie();
+        zapis();
+    });
+
     function tabela() {
         $("#tabela tbody").empty();
 
-        wszystko.forEach(function (element) {
-            if (element.typ == "1") {
-                $("#tabela tbody").append(`<tr>
+        if (deafultfiltr == "Brak") {
+            if (typoperacjifiltr == "Brak") {
+                wszystko.forEach(function (element) {
+                    if (element.typ == "1") {
+                        $("#tabela tbody").append(`<tr>
                     <td>Dochód</td>
                     <td>${element.opis}</td>
                     <td style="color:green">${element.kwota}</td>
@@ -106,8 +125,8 @@ $(document).ready(function () {
                         <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
                     </td>
                 </tr>`);
-            } else {
-                $("#tabela tbody").append(`<tr>
+                    } else {
+                        $("#tabela tbody").append(`<tr>
                     <td>Wydatek</td>
                     <td>${element.opis}</td>
                     <td style="color:red">${element.kwota}</td>
@@ -117,8 +136,96 @@ $(document).ready(function () {
                         <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
                     </td>
                 </tr>`);
+                    }
+                });
+            } else {
+                wszystko.forEach(function (element) {
+                    if (typoperacjifiltr == element.typ) {
+                        if (element.typ == "1") {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Dochód</td>
+                    <td>${element.opis}</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        } else {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Wydatek</td>
+                    <td>${element.opis}</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        }
+                    }
+
+                });
             }
-        });
+        } else {
+            if (typoperacjifiltr == "Brak") {
+                wszystko.forEach(function (element) {
+                    if (element.typ == "1") {
+                        $("#tabela tbody").append(`<tr>
+                    <td>Dochód</td>
+                    <td>${element.opis}</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                    } else {
+                        $("#tabela tbody").append(`<tr>
+                    <td>Wydatek</td>
+                    <td>${element.opis}</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                    }
+                });
+            } else {
+                wszystko.forEach(function (element) {
+                    if (typoperacjifiltr == element.typ) {
+                        if (element.typ == "1") {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Dochód</td>
+                    <td>${element.opis}</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        } else {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Wydatek</td>
+                    <td>${element.opis}</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        }
+                    }
+
+                });
+            }
+        }
     }
 
     $("#tabela").on("click", "[id^='usun-']", function () {
@@ -226,8 +333,6 @@ $(document).ready(function () {
         `);
         }
     }
-
-
 
     $('#tabelasorotwanie').on("change", function () {
 
