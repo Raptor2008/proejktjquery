@@ -144,6 +144,26 @@ $(document).ready(function () {
         });
     }
 
+    $("#tabela").on("click", "[id^='usun-']", function () {
+        let idprzyciskausun = $(this).attr("id").replace("usun-", "");
+
+        for (let i = 0; i < tabwydatki.length; i++) {
+            if (tabwydatki[i].id == idprzyciskausun) {
+                tabwydatki.splice(i, 1);
+            }
+        }
+
+        for (let i = 0; i < tabprzychody.length; i++) {
+            if (tabprzychody[i].id == idprzyciskausun) {
+                tabprzychody.splice(i, 1);
+            }
+        }
+
+        $(this).closest("tr").remove();
+
+        aktualizujPodsumowanie();
+        zapis();
+    });
 
     $('#tabelasorotwanie').on("change", function () {
 
