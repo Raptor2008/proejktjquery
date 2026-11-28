@@ -1,11 +1,22 @@
 $(document).ready(function () {
     let tabwydatki = [];
     let tabprzychody = [];
+    let wszystko = [];
 
     function aktualizujPodsumowanie() {
         let sumaWydatkow = tabwydatki.reduce((suma, element) => suma + element.kwota, 0);
         let sumaPrzychodow = tabprzychody.reduce((suma, element) => suma + element.kwota, 0);
         let bilans = sumaPrzychodow - sumaWydatkow;
+
+        wszystko = [];
+
+        for (let i = 0; i < tabwydatki.length; i++) {
+            wszystko[i] = tabwydatki[i];
+        }
+
+        for (let i = 0; i < tabprzychody.length; i++) {
+            wszystko[i + tabwydatki.length] = tabprzychody[i];
+        }
 
         $("#suma-wydatki").text(sumaWydatkow.toFixed(2) + " PLN");
         $("#suma-przychody").text(sumaPrzychodow.toFixed(2) + " PLN");
@@ -19,28 +30,25 @@ $(document).ready(function () {
         } else if (bilans < 0) {
             poleBilans.addClass("text-danger");
         }
+
+        tabela();
     }
 
     function zapis() {
-        localStorage.setItem("wydatki", JSON.stringify(tabwydatki));
-        localStorage.setItem("przychody", JSON.stringify(tabprzychody));
+        localStorage.setItem("wszystko", JSON.stringify(wszystko));
     }
 
     function wczytaj() {
-        let zapiswydatki = localStorage.getItem("wydatki");
-        let zapisprzychody = localStorage.getItem("przychody");
+        let zapisdane = localStorage.getItem("wszystko");
 
-        if (zapiswydatki) {
-            tabwydatki = JSON.parse(zapiswydatki);
-            tabwydatki.forEach(function (element) {
-                tabela("2", element.kwota, element.opis, element.id);
-            });
-        }
-
-        if (zapisprzychody) {
-            tabprzychody = JSON.parse(zapisprzychody);
-            tabprzychody.forEach(function (element) {
-                tabela("1", element.kwota, element.opis, element.id);
+        if (zapisdane) {
+            let wczytane = JSON.parse(zapisdane);
+            wczytane.forEach(function (element) {
+                if (element.typ == "1") {
+                    tabprzychody.push(element);
+                } else {
+                    tabwydatki.push(element);
+                }
             });
         }
         aktualizujPodsumowanie();
@@ -61,7 +69,7 @@ $(document).ready(function () {
         let id = Date.now();
 
         let wpis = {
-
+            typ: typOperacji,
             opis: opisOperacji,
             kwota: kwotaOperacji,
             id: id
@@ -73,8 +81,6 @@ $(document).ready(function () {
             tabwydatki.push(wpis);
         }
 
-        tabela(typOperacji, kwotaOperacji, opisOperacji, id);
-
         aktualizujPodsumowanie();
         zapis();
 
@@ -82,50 +88,80 @@ $(document).ready(function () {
         $("#ilosc").val("");
     });
 
-    function tabela(typ, kwota, opis, id) {
+    function tabela() {
+        $("#tabela").empty();
 
-        if (typ == 1) {
-            $("#tabela").append(`<tr>
-                <td>Dochód</td>
-                <td style="color:green">${kwota}</td>
-                <td>${opis}</td>
-                <td>
-                    <button class="btn btn-sm btn-primary" id="edit-${id}">Edytuj</button>
-                    <button class="btn btn-sm btn-primary" id="usun-${id}">Usuń</button>
-                </td>
-            </tr>`);
-        } else {
-            $("#tabela").append(`<tr>
-                <td>Wydatek</td>
-                <td style="color:red">${kwota}</td>
-                <td>${opis}</td>
-                <td>
-                    <button class="btn btn-sm btn-primary" id="edit-${id}">Edytuj</button>
-                    <button class="btn btn-sm btn-primary" id="usun-${id}">Usuń</button>
-                </td>
-            </tr>`);
-        }
+        wszystko.forEach(function (element) {
+            if (element.typ == "1") {
+                $("#tabela").append(`<tr>
+                    <td>Dochód</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.opis}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+            } else {
+                $("#tabela").append(`<tr>
+                    <td>Wydatek</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.opis}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+            }
+        });
     }
 
-    $("#tabela").on("click", "[id^='usun-']", function () {
-        let idprzyciskausun = $(this).attr("id").replace("usun-", "");
+    function tabela() {
+        $("#tabela tbody").empty();
 
-        for (let i = 0; i < tabwydatki.length; i++) {
-            if (tabwydatki[i].id == idprzyciskausun) {
-                tabwydatki.splice(i, 1);
+        wszystko.forEach(function (element) {
+            if (element.typ == "1") {
+                $("#tabela tbody").append(`<tr>
+                    <td>Dochód</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.opis}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+            } else {
+                $("#tabela tbody").append(`<tr>
+                    <td>Wydatek</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.opis}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
             }
+        });
+    }
+
+
+    $('#tabelasorotwanie').on("change", function () {
+
+        if ($('#tabelasorotwanie').val() == 1) {
+            wszystko.sort(function (a, b) {
+                if (a.kwota > b.kwota) return 1;
+                if (a.kwota < b.kwota) return -1;
+                return 0;
+            });
+        } else if ($('#tabelasorotwanie').val() == 2) {
+            wszystko.sort(function (a, b) {
+                if (a.kwota < b.kwota) return 1;
+                if (a.kwota > b.kwota) return -1;
+                return 0;
+            });
         }
 
-        for (let i = 0; i < tabprzychody.length; i++) {
-            if (tabprzychody[i].id == idprzyciskausun) {
-                tabprzychody.splice(i, 1);
-            }
-        }
-
-        $(this).closest("tr").remove();
-
-        aktualizujPodsumowanie();
-        zapis();
+        tabela();
     });
 
     wczytaj();
