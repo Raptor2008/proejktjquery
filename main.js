@@ -32,6 +32,7 @@ $(document).ready(function () {
         }
 
         tabela();
+        kategoria();
     }
 
     function zapis() {
@@ -60,6 +61,7 @@ $(document).ready(function () {
         let opisOperacji = $("#opis").val();
         let kwotaOperacji = Number($("#ilosc").val());
         let typOperacji = $("#typoperacji").val();
+        let kategoriaOperacji = $("#kategoria").val();
 
         if (isNaN(kwotaOperacji) || kwotaOperacji <= 0) {
             alert("Podaj poprawną kwotę większą od zera.");
@@ -70,6 +72,7 @@ $(document).ready(function () {
 
         let wpis = {
             typ: typOperacji,
+            kategoria: kategoriaOperacji,
             opis: opisOperacji,
             kwota: kwotaOperacji,
             id: id
@@ -95,8 +98,9 @@ $(document).ready(function () {
             if (element.typ == "1") {
                 $("#tabela tbody").append(`<tr>
                     <td>Dochód</td>
-                    <td style="color:green">${element.kwota}</td>
                     <td>${element.opis}</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
                     <td>
                         <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
                         <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
@@ -105,8 +109,9 @@ $(document).ready(function () {
             } else {
                 $("#tabela tbody").append(`<tr>
                     <td>Wydatek</td>
-                    <td style="color:red">${element.kwota}</td>
                     <td>${element.opis}</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
                     <td>
                         <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
                         <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
@@ -143,6 +148,7 @@ $(document).ready(function () {
         let kwotaeidt = 0
         let opisedit = 0
         let rodzajedit = 0
+        let kategoriaedit = 0
 
 
         for (let i = 0; i < tabwydatki.length; i++) {
@@ -150,6 +156,7 @@ $(document).ready(function () {
                 kwotaeidt = tabwydatki[i].kwota
                 opisedit = tabwydatki[i].opis
                 rodzajedit = tabwydatki[i].typ
+                kategoriaedit = tabwydatki[i].kategoria
 
                 tabprzychody.splice(i, 1);
             }
@@ -161,6 +168,7 @@ $(document).ready(function () {
                 kwotaeidt = tabprzychody[i].kwota
                 opisedit = tabprzychody[i].opis
                 rodzajedit = tabprzychody[i].typ
+                kategoriaedit = tabprzychody[i].kategoria
 
                 tabprzychody.splice(i, 1);
             }
@@ -169,8 +177,57 @@ $(document).ready(function () {
         $("#opis").val(opisedit);
         $("#ilosc").val(kwotaeidt);
         $("#typoperacji").val(rodzajedit);
+        $("#kategoria").val(kategoriaedit);
 
     });
+
+    function kategoria() {
+        $("#zestawienie-kategorii").empty();
+
+        let sumaWszystkich = 0;
+        for (let i = 0; i < tabwydatki.length; i++) {
+            sumaWszystkich = sumaWszystkich + tabwydatki[i].kwota;
+        }
+
+        if (sumaWszystkich == 0) {
+            $("#zestawienie-kategorii").append("<p>Brak wydatków</p>");
+            return;
+        }
+
+        let nazwyKategorii = [];
+        for (let i = 0; i < tabwydatki.length; i++) {
+            let obecnaKat = tabwydatki[i].kategoria;
+            if (nazwyKategorii.includes(obecnaKat) == false) {
+                nazwyKategorii.push(obecnaKat);
+            }
+        }
+
+        for (let i = 0; i < nazwyKategorii.length; i++) {
+            let nazwa = nazwyKategorii[i];
+            let sumaDlaKategorii = 0;
+
+            for (let j = 0; j < tabwydatki.length; j++) {
+                if (tabwydatki[j].kategoria == nazwa) {
+                    sumaDlaKategorii = sumaDlaKategorii + tabwydatki[j].kwota;
+                }
+            }
+
+            let procent = ((sumaDlaKategorii / sumaWszystkich) * 100).toFixed(2);
+
+            $("#zestawienie-kategorii").append(`
+            <div style="margin-bottom: 15px;">
+                <p style="margin-bottom: 5px;">
+                    ${nazwa}: ${sumaDlaKategorii.toFixed(2)} %
+                </p>
+                <div style="width: 100%; background-color: #e0e0e0; height: 20px; border-radius: 5px; overflow: hidden;">
+                    <div style="width: ${procent}%; min-width: 3px; background-color: #dc3545; height: 20px; border-radius: 5px;"></div>
+                </div>
+            </div>
+        `);
+        }
+    }
+
+
 
     $('#tabelasorotwanie').on("change", function () {
 
