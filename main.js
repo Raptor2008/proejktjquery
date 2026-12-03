@@ -79,6 +79,10 @@ $(document).ready(function () {
             kategoriaOperacji = "----- Przychód -----"
         }
 
+        if (opisOperacji.trim() == "") {
+            opisOperacji = "Brak"
+        }
+
         if (isNaN(kwotaOperacji) || kwotaOperacji <= 0) {
             alert("Podaj poprawną kwotę większą od zera.");
             return;
@@ -106,6 +110,7 @@ $(document).ready(function () {
             } else if (editiontab == 2) {
                 tabprzychody.splice(editi, 1);
             }
+            $("#dodaj").text("Dodaj");
             eidtion = false
         }
 
@@ -194,33 +199,7 @@ $(document).ready(function () {
         } else {
             if (typoperacjifiltr == "Brak") {
                 wszystko.forEach(function (element) {
-                    if (element.typ == "1") {
-                        $("#tabela tbody").append(`<tr>
-                    <td>Dochód</td>
-                    <td>${element.opis}</td>
-                    <td style="color:green">${element.kwota}</td>
-                    <td>${element.kategoria}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
-                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
-                    </td>
-                </tr>`);
-                    } else {
-                        $("#tabela tbody").append(`<tr>
-                    <td>Wydatek</td>
-                    <td>${element.opis}</td>
-                    <td style="color:red">${element.kwota}</td>
-                    <td>${element.kategoria}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
-                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
-                    </td>
-                </tr>`);
-                    }
-                });
-            } else {
-                wszystko.forEach(function (element) {
-                    if (typoperacjifiltr == element.typ) {
+                    if (deafultfiltr == element.kategoria) {
                         if (element.typ == "1") {
                             $("#tabela tbody").append(`<tr>
                     <td>Dochód</td>
@@ -245,7 +224,34 @@ $(document).ready(function () {
                 </tr>`);
                         }
                     }
-
+                });
+            } else {
+                wszystko.forEach(function (element) {
+                    if (typoperacjifiltr == element.typ && deafultfiltr == element.kategoria) {
+                        if (element.typ == "1") {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Dochód</td>
+                    <td>${element.opis}</td>
+                    <td style="color:green">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        } else {
+                            $("#tabela tbody").append(`<tr>
+                    <td>Wydatek</td>
+                    <td>${element.opis}</td>
+                    <td style="color:red">${element.kwota}</td>
+                    <td>${element.kategoria}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" id="edit-${element.id}">Edytuj</button>
+                        <button class="btn btn-sm btn-primary" id="usun-${element.id}">Usuń</button>
+                    </td>
+                </tr>`);
+                        }
+                    }
                 });
             }
         }
@@ -295,8 +301,6 @@ $(document).ready(function () {
                 $("#ilosc").val(kwotaeidt);
                 $("#typoperacji").val(rodzajedit);
                 $("#kategoria").val(kategoriaedit);
-
-                //tabwydatki.splice(i, 1);
             }
         }
 
@@ -315,12 +319,12 @@ $(document).ready(function () {
                 $("#ilosc").val(kwotaeidt);
                 $("#typoperacji").val(rodzajedit);
                 $("#kategoria").val(kategoriaedit);
-
-                //tabprzychody.splice(i, 1);
             }
         }
 
 
+        $(document).scrollTop(0);
+        $("#dodaj").text("Edytuj");
         aktualizujPodsumowanie();
         zapis();
 
