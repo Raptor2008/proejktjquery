@@ -4,6 +4,9 @@ $(document).ready(function () {
     let wszystko = [];
     let deafultfiltr = "Brak"
     let typoperacjifiltr = "Brak"
+    let eidtion = false
+    let editiontab = 1
+    let editi = 0
 
     function aktualizujPodsumowanie() {
         let sumaWydatkow = tabwydatki.reduce((suma, element) => suma + element.kwota, 0);
@@ -57,6 +60,14 @@ $(document).ready(function () {
         aktualizujPodsumowanie();
     }
 
+    $("#typoperacji").on("change", function () {
+        if ($(this).val() == "1") {
+            $("#kategoria").prop("disabled", true).hide();
+        } else {
+            $("#kategoria").prop("disabled", false).show();
+        }
+    });
+
     $("#form1").submit(function (e) {
         e.preventDefault();
 
@@ -64,6 +75,9 @@ $(document).ready(function () {
         let kwotaOperacji = Number($("#ilosc").val());
         let typOperacji = $("#typoperacji").val();
         let kategoriaOperacji = $("#kategoria").val();
+        if (typOperacji == 1) {
+            kategoriaOperacji = "----- Przychód -----"
+        }
 
         if (isNaN(kwotaOperacji) || kwotaOperacji <= 0) {
             alert("Podaj poprawną kwotę większą od zera.");
@@ -84,6 +98,15 @@ $(document).ready(function () {
             tabprzychody.push(wpis);
         } else {
             tabwydatki.push(wpis);
+        }
+
+        if (eidtion) {
+            if (editiontab == 1) {
+                tabwydatki.splice(editi, 1);
+            } else if (editiontab == 2) {
+                tabprzychody.splice(editi, 1);
+            }
+            eidtion = false
         }
 
         aktualizujPodsumowanie();
@@ -264,8 +287,16 @@ $(document).ready(function () {
                 opisedit = tabwydatki[i].opis
                 rodzajedit = tabwydatki[i].typ
                 kategoriaedit = tabwydatki[i].kategoria
+                eidtion = true
+                editi = i
+                editiontab = 1
 
-                tabprzychody.splice(i, 1);
+                $("#opis").val(opisedit);
+                $("#ilosc").val(kwotaeidt);
+                $("#typoperacji").val(rodzajedit);
+                $("#kategoria").val(kategoriaedit);
+
+                //tabwydatki.splice(i, 1);
             }
         }
 
@@ -276,15 +307,22 @@ $(document).ready(function () {
                 opisedit = tabprzychody[i].opis
                 rodzajedit = tabprzychody[i].typ
                 kategoriaedit = tabprzychody[i].kategoria
+                eidtion = true
+                editi = i
+                editiontab = 2
 
-                tabprzychody.splice(i, 1);
+                $("#opis").val(opisedit);
+                $("#ilosc").val(kwotaeidt);
+                $("#typoperacji").val(rodzajedit);
+                $("#kategoria").val(kategoriaedit);
+
+                //tabprzychody.splice(i, 1);
             }
         }
 
-        $("#opis").val(opisedit);
-        $("#ilosc").val(kwotaeidt);
-        $("#typoperacji").val(rodzajedit);
-        $("#kategoria").val(kategoriaedit);
+
+        aktualizujPodsumowanie();
+        zapis();
 
     });
 
@@ -324,7 +362,7 @@ $(document).ready(function () {
             $("#zestawienie-kategorii").append(`
             <div style="margin-bottom: 15px;">
                 <p style="margin-bottom: 5px;">
-                    ${nazwa}: ${sumaDlaKategorii.toFixed(2)} %
+                    ${nazwa}: ${procent} %
                 </p>
                 <div style="width: 100%; background-color: #e0e0e0; height: 20px; border-radius: 5px; overflow: hidden;">
                     <div style="width: ${procent}%; min-width: 3px; background-color: #dc3545; height: 20px; border-radius: 5px;"></div>
