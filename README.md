@@ -1,3 +1,13 @@
+██████╗  █████╗ ██████╗ ████████╗███████╗██╗  ██╗
+██╔══██╗██╔══██╗██╔══██╗╚══██╔══╝██╔════╝██║ ██╔╝
+██████╔╝███████║██████╔╝   ██║   █████╗  █████╔╝ 
+██╔══██╗██╔══██║██╔══██╗   ██║   ██╔══╝  ██╔═██╗ 
+██████╔╝██║  ██║██║  ██║   ██║   ███████╗██║  ██╗
+╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
+
+
+
+
 5.3 Planer budżetu domowego
 Aplikacja do śledzenia przychodów i wydatków.
 • Formularz: opis, kwota, typ (przychód/wydatek), kategoria (select, min. 5 kategorii). Walidacja: opis niepusty, kwota jest liczbą większą od 0, maks. 2 miejsca po przecinku.
